@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>For You — A Garden That Never Ends</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   0. RESET & ROOT
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root { --garden-offset: 12vh; }
+
+@media (max-width: 600px) {
+  :root { --garden-offset: 6vh; }
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #05030f;
+  overflow: hidden;
+  touch-action: none;
+}
+
+body {
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color: #fff;
+}
+
+/* ============================================================
+   1. 3D SCENE WRAPPER
+   ============================================================ */
+.scene {
+  position: fixed;
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: 50% 40%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(5, 3, 15, 0.14);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* --- Layer depths --- */
+.layer-sky       { transform: translateZ(-500px) scale(1.6); }
+.layer-moon      { transform: translateZ(-400px) scale(1.5); }
+.layer-stars     { transform: translateZ(-300px) scale(1.4); }
+.layer-hills-b   { transform: translateZ(-200px) scale(1.3) translateY(10vh); }
+.layer-hills-f   { transform: translateZ(-100px) scale(1.15) translateY(10vh); }
+.layer-fireflies { transform: translateZ(50px)  scale(1.02); }
+.layer-flowers   { transform: translateZ(0) translateY(var(--garden-offset)) scale(1.1); }
+.layer-grass     { transform: translateZ(60px) translateY(var(--garden-offset)) scale(1.12); }
+.layer-petals    { transform: translateZ(80px); }
+
+/* ============================================================
+   2. SKY & MOON
+   ============================================================ */
+.layer-sky {
+  background: linear-gradient(
+    to bottom,
+    #05030f   0%,
+    #0a0620  15%,
+    #160c33  30%,
+    #2a124d  45%,
+    #4a1860  58%,
+    #7a2270  68%,
+    #b83a6a  78%,
+    #f06a5a  88%,
+    #ffb07a  95%,
+    #ffe6c4 100%
+  );
+}
+
+.moon {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 60vmin;
+  height: 60vmin;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 45% 40%,
+    #fffef5 0%,
+    #fff8dc 18%,
+    #ffe9a8 40%,
+    #ffc46e 55%,
+    rgba(255, 180, 120, 0.35) 70%,
+    rgba(255, 140, 100, 0) 85%
+  );
+  filter: blur(8px);
+  box-shadow: 0 0 100px 30px rgba(255, 220, 160, 0.25),
+              0 0 180px 60px rgba(255, 180, 120, 0.15);
+  animation: moonBreath 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes moonBreath {
+  from { transform: translateX(-50%) scale(1.0); opacity: 0.85; }
+  to   { transform: translateX(-50%) scale(1.08); opacity: 1; }
+}
+
+/* ============================================================
+   3. STARS & SHOOTING STAR
+   ============================================================ */
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9),
+              0 0 16px rgba(200, 220, 255, 0.6);
+  animation: twinkle var(--tw, 4s) ease-in-out infinite alternate;
+  animation-delay: var(--td, 0s);
+}
+
+@keyframes twinkle {
+  from { opacity: 0.1; transform: scale(0.6); }
+  to   { opacity: 1;   transform: scale(1);   }
+}
+
+.shooting-star {
+  position: absolute;
+  top: 20%;
+  left: -10%;
+  width: 150px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #fff 50%, rgba(255,255,255,0) 100%);
+  transform: rotate(-35deg);
+  opacity: 0;
+  animation: shoot 12s ease-in infinite;
+  animation-delay: 5s;
+  filter: drop-shadow(0 0 8px #fff);
+}
+
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(-35deg) translateX(0); }
+  5% { opacity: 1; }
+  15% { opacity: 1; transform: rotate(-35deg) translateX(60vw); }
+  20% { opacity: 0; transform: rotate(-35deg) translateX(100vw); }
+  100% { opacity: 0; transform: rotate(-35deg) translateX(100vw); }
+}
+
+/* ============================================================
+   4. HILLS
+   ============================================================ */
+.hill {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+}
+
+.hill-back {
+  bottom: -8%;
+  height: 45%;
+  background: linear-gradient(to bottom, #1d0a35, #100524 70%);
+  opacity: 0.96;
+}
+
+.hill-front {
+  bottom: -14%;
+  height: 40%;
+  background: linear-gradient(to bottom, #0d0420, #06020f 80%);
+}
+
+/* ============================================================
+   5. LUSH GARDEN & FLOWERS (Zoomed In & Moved Up)
+   ============================================================ */
+.plant {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  height: var(--h);
+  width: calc(var(--h) * 0.45);
+  margin-left: calc(var(--h) * -0.225);
+  transform-origin: 50% 100%;
+  opacity: var(--op, 1);
+  will-change: transform, clip-path;
+  animation:
+    plantGrow 2.5s cubic-bezier(0.22, 0.85, 0.3, 1) var(--gd, 0s) both,
+    plantSway var(--dur, 8s) ease-in-out var(--gd, 0s) infinite alternate;
+}
+
+@keyframes plantGrow {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0 0 0 0);    }
+}
+
+@keyframes plantSway {
+  from { transform: rotate(-2.5deg); }
+  to   { transform: rotate(2.5deg);  }
+}
+
+.plant svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 25px rgba(255, 150, 190, 0.4))
+          drop-shadow(0 0 50px rgba(255, 200, 100, 0.2));
+}
+
+.bloom-g {
+  transform-box: view-box;
+  transform-origin: 100px 132px;
+  animation: bloomSway var(--hdur, 5.6s) ease-in-out infinite alternate;
+  animation-delay: var(--gd, 0s);
+}
+
+@keyframes bloomSway {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(5deg);  }
+}
+
+/* ============================================================
+   6. MULTI-LAYER GRASS (Long, Medium, Short)
+   ============================================================ */
+.grass-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 35vmin;
+}
+
+/* ============================================================
+   7. FIREFLIES
+   ============================================================ */
+.firefly {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff6c9;
+  box-shadow: 0 0 14px 5px rgba(255, 225, 140, 0.8),
+              0 0 32px 12px rgba(255, 200, 100, 0.35);
+  animation:
+    fly var(--fd, 14s) ease-in-out infinite alternate,
+    blink var(--fb, 2.6s) ease-in-out infinite alternate;
+  animation-delay: var(--fdelay, 0s);
+}
+
+@keyframes fly {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(var(--fx, 60px), var(--fy, -50px), 0); }
+}
+
+@keyframes blink {
+  from { opacity: 0.15; }
+  to   { opacity: 1;    }
+}
+
+/* ============================================================
+   8. PETALS
+   ============================================================ */
+.petal {
+  position: absolute;
+  top: -6vh;
+  width: var(--s, 14px);
+  height: var(--s, 14px);
+  border-radius: 50% 0 50% 50%;
+  background: var(--pc, linear-gradient(135deg, #ffd6e6, #ff7fa8));
+  opacity: 0;
+  animation: petalFall var(--pf, 13s) linear infinite;
+  animation-delay: var(--pd, 0s);
+  will-change: transform;
+  box-shadow: 0 0 10px rgba(255, 150, 200, 0.5);
+}
+
+@keyframes petalFall {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg);                          opacity: 0;    }
+  8%   {                                                                         opacity: 0.9;  }
+  85%  {                                                                         opacity: 0.8;  }
+  100% { transform: translate3d(var(--dx, 80px), 112vh, 0) rotate(760deg);       opacity: 0;    }
+}
+
+/* ============================================================
+   9. GLOWING BUTTERFLY
+   ============================================================ */
+.butterfly-wrapper {
+  position: absolute;
+  z-index: 100;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 60px;
+  height: 60px;
+  animation: flyPath 22s ease-in-out infinite,
+             butterflyGlow 2.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.55))
+      drop-shadow(0 0 20px rgba(255, 150, 200, 0.35));
+  transition: transform 0.3s ease;
+}
+
+.butterfly-wrapper:hover {
+  transform: scale(1.2);
+}
+
+.butterfly-wrapper:hover,
+.butterfly-wrapper:focus-visible {
+  animation-play-state: paused;
+}
+
+.butterfly-wrapper:focus-visible {
+  outline: 2px solid rgba(255, 232, 214, 0.85);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+@keyframes butterflyGlow {
+  from {
+    filter: drop-shadow(0 0 7px rgba(255, 220, 120, 0.45))
+            drop-shadow(0 0 16px rgba(255, 150, 200, 0.28));
+  }
+  to {
+    filter: drop-shadow(0 0 11px rgba(255, 220, 120, 0.7))
+            drop-shadow(0 0 25px rgba(255, 150, 200, 0.45));
+  }
+}
+
+.butterfly {
+  width: 100%;
+  height: 100%;
+  animation: flutter 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes flutter {
+  from { transform: scaleY(1) rotate(-5deg); }
+  to   { transform: scaleY(0.6) rotate(5deg); }
+}
+
+@keyframes flyPath {
+  0%   { top: 60%; left: -10%; }
+  15%  { top: 30%; left: 20%; }
+  30%  { top: 50%; left: 50%; }
+  45%  { top: 20%; left: 80%; }
+  60%  { top: 70%; left: 110%; }
+  75%  { top: 40%; left: 70%; }
+  90%  { top: 60%; left: 30%; }
+  100% { top: 60%; left: -10%; }
+}
+
+@keyframes phoneFlight {
+  0%   { top: 44%; left: 8%; }
+  20%  { top: 34%; left: 28%; }
+  40%  { top: 48%; left: 54%; }
+  60%  { top: 27%; left: 74%; }
+  80%  { top: 52%; left: 48%; }
+  100% { top: 44%; left: 8%; }
+}
+
+@media (max-width: 600px) {
+  .butterfly-wrapper {
+    animation: phoneFlight 24s ease-in-out infinite,
+               butterflyGlow 2.8s ease-in-out infinite alternate;
+  }
+}
+
+/* ============================================================
+   10. INITIAL MESSAGE (Fades out when butterfly clicked)
+   ============================================================ */
+.message {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 680px;
+  text-align: center;
+  z-index: 50;
+  pointer-events: none;
+  padding: 0 0.5rem;
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.message.fade-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-20px);
+}
+
+.message .eyebrow {
+  margin: 0 0 1em;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.55rem, 1.6vw, 0.8rem);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: #ffd9a8;
+  text-shadow: 0 0 22px rgba(255, 200, 140, 0.9);
+}
+
+.message h1 {
+  margin: 0.25em 0 0.4em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  line-height: 1.15;
+  color: #fffaf4;
+  text-shadow: 0 0 34px rgba(255, 170, 200, 0.5),
+               0 4px 30px rgba(0, 0, 0, 0.7);
+}
+
+.message h1 .shine {
+  display: inline-block;
+  background: linear-gradient(100deg, #ffd6a0 0%, #ff9ec4 26%, #c8a7ff 50%, #ff9ec4 74%, #ffd6a0 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 9s linear infinite;
+  padding-bottom: 0.06em;
+}
+
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 300% 50%; }
+}
+
+.message .lede {
+  margin: 0.8em 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+  color: #ffe8f2;
+  text-shadow: 0 0 24px rgba(255, 150, 190, 0.6),
+               0 2px 20px rgba(0, 0, 0, 0.7);
+}
+
+.message .lede em {
+  font-style: italic;
+  color: #ffd08a;
+  text-shadow: 0 0 26px rgba(255, 200, 120, 0.95);
+}
+
+/* ============================================================
+   11. BUTTERFLY MODAL (Glassmorphism)
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(5, 3, 15, 0.5);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, rgba(40, 15, 60, 0.8), rgba(80, 20, 70, 0.6));
+  border: 1px solid rgba(255, 200, 220, 0.3);
+  border-radius: 24px;
+  padding: 2.5rem 1.8rem;
+  width: 90%;
+  max-width: 480px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+              inset 0 0 40px rgba(255, 150, 200, 0.1);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+.modal-overlay.show .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 1.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: color 0.3s, transform 0.3s;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #fff;
+  transform: scale(1.1) rotate(90deg);
+}
+
+.modal-content p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+  line-height: 1.6;
+  color: #ffe8f2;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content p em {
+  color: #ffd08a;
+  font-style: italic;
+}
+
+.modal-content .tulip {
+  font-size: 2rem;
+  margin-top: 1rem;
+  display: inline-block;
+  animation: float 3s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
+}
+
+/* ============================================================
+   12. HINT
+   ============================================================ */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3vmin;
+  transform: translateX(-50%);
+  z-index: 60;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.65rem, 1.6vw, 0.8rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 232, 214, 0.8);
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  animation: hintIn 2s ease-out 1s forwards;
+  transition: opacity 1s ease;
+}
+
+.hint.gone { opacity: 0 !important; }
+
+@keyframes hintIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0);    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     SCENE
+     ============================================================ -->
+<div class="scene" id="scene">
+  <div class="layer layer-sky"></div>
+  
+  <div class="layer layer-moon">
+    <div class="moon"></div>
+  </div>
+  
+  <div class="layer layer-stars" id="stars">
+    <div class="shooting-star"></div>
+  </div>
+  
+  <div class="layer layer-hills-b">
+    <div class="hill hill-back"></div>
+  </div>
+  <div class="layer layer-hills-f">
+    <div class="hill hill-front"></div>
+  </div>
+  
+  <div class="layer layer-fireflies" id="fireflies"></div>
+  
+  <!-- Garden (Flowers) -->
+  <div class="layer layer-flowers" id="garden"></div>
+  
+  <!-- Multi-layered Grass -->
+  <div class="layer layer-grass" id="grass"></div>
+  
+  <!-- Petals -->
+  <div class="layer layer-petals" id="petals"></div>
+</div>
+
+<!-- ============================================================
+     GLOWING BUTTERFLY
+     ============================================================ -->
+<div class="butterfly-wrapper" id="butterfly" role="button" tabindex="0" aria-label="Tap the butterfly">
+  <svg class="butterfly" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left Wing -->
+    <path d="M50,50 C30,10 0,20 10,50 C15,70 35,75 50,55 Z" fill="url(#wingGradL)" stroke="#ffd6e6" stroke-width="1.5"/>
+    <path d="M50,50 C30,80 5,90 15,65 C25,55 40,60 50,55 Z" fill="url(#wingGradL)" stroke="#ffd6e6" stroke-width="1.5"/>
+    <!-- Right Wing -->
+    <path d="M50,50 C70,10 100,20 90,50 C85,70 65,75 50,55 Z" fill="url(#wingGradR)" stroke="#ffd6e6" stroke-width="1.5"/>
+    <path d="M50,50 C70,80 95,90 85,65 C75,55 60,60 50,55 Z" fill="url(#wingGradR)" stroke="#ffd6e6" stroke-width="1.5"/>
+    <!-- Body -->
+    <ellipse cx="50" cy="52" rx="4" ry="15" fill="#fff" />
+    <circle cx="50" cy="38" r="5" fill="#fff" />
+    <!-- Antennae -->
+    <path d="M50,35 Q45,20 35,15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50,35 Q55,20 65,15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <defs>
+      <linearGradient id="wingGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffd6e6" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#ff7fa8" stop-opacity="0.4"/>
+      </linearGradient>
+      <linearGradient id="wingGradR" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffd6e6" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#ff7fa8" stop-opacity="0.4"/>
+      </linearGradient>
+    </defs>
+  </svg>
+</div>
+
+<!-- ============================================================
+     BUTTERFLY MODAL (Hidden by default)
+     ============================================================ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <p>
+      No matter how many flowers I give you, I always feel like they're not enough. 
+      If I could, I'd give you an entire garden, every flower in it just to see you smile. 
+      Since I can't give you one in real life, I made you a little virtual garden instead, 
+      filled with all your favourite flowers. A garden that's yours, just like every flower 
+      I'd ever want to give you. <br><br>
+      <span class="tulip">🌷</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     INITIAL MESSAGE
+     ============================================================ -->
+<section class="message" id="initialMessage" aria-label="A message for you">
+  <p class="eyebrow">✦ &nbsp;for you, always&nbsp; ✦</p>
+  <h1>
+    However many flowers I give you,<br>
+    <span class="shine">it will never end.</span>
+  </h1>
+  <p class="lede">
+    Because my love for you is <em>undefined</em>.
+  </p>
+</section>
+
+<p class="hint" id="hint">tap the butterfly ✨</p>
+
+<!-- ============================================================
+     SHARED SVG GRADIENTS
+     ============================================================ -->
+<svg id="svg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <defs>
+    <linearGradient id="stemG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#7bb86a"/>
+      <stop offset="55%"  stop-color="#3e7a3e"/>
+      <stop offset="100%" stop-color="#1a3d24"/>
+    </linearGradient>
+    <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0%"   stop-color="#1f5c2e"/>
+      <stop offset="55%"  stop-color="#3f8f45"/>
+      <stop offset="100%" stop-color="#8bc96a"/>
+    </linearGradient>
+    <radialGradient id="bloomGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="55%"  stop-color="#ffc8dc" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#ff9ec4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="roseA" cx="50%" cy="96%" r="96%">
+      <stop offset="0%"   stop-color="#6b0824"/>
+      <stop offset="50%"  stop-color="#b81347"/>
+      <stop offset="100%" stop-color="#ff5f83"/>
+    </radialGradient>
+    <radialGradient id="roseB" cx="50%" cy="96%" r="96%">
+      <stop offset="0%"   stop-color="#8d0e33"/>
+      <stop offset="50%"  stop-color="#d81b52"/>
+      <stop offset="100%" stop-color="#ff8fa6"/>
+    </radialGradient>
+    <radialGradient id="roseC" cx="50%" cy="96%" r="96%">
+      <stop offset="0%"   stop-color="#c2184a"/>
+      <stop offset="50%"  stop-color="#f7487a"/>
+      <stop offset="100%" stop-color="#ffc2d0"/>
+    </radialGradient>
+    <linearGradient id="lilyG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#ffd9e6"/>
+      <stop offset="28%"  stop-color="#fff2f6"/>
+      <stop offset="72%"  stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="sfCenter" cx="42%" cy="38%" r="70%">
+      <stop offset="0%"   stop-color="#7a4a17"/>
+      <stop offset="55%"  stop-color="#4e2c0b"/>
+      <stop offset="100%" stop-color="#251203"/>
+    </radialGradient>
+    <radialGradient id="kadamGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#f6ffc4" stop-opacity="0.65"/>
+      <stop offset="60%"  stop-color="#d7ee8a" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#c2dd6a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<script>
+/* ================================================================
+   ENGINE
+   ================================================================ */
+const rnd  = (a, b) => a + Math.random() * (b - a);
+const pick = arr   => arr[Math.floor(Math.random() * arr.length)];
+
+function petal(len, wid) {
+  return `M0,0 C${-wid},${-len * 0.24} ${-wid * 0.92},${-len * 0.82} 0,${-len} C${wid * 0.92},${-len * 0.82} ${wid},${-len * 0.24} 0,0 Z`;
+}
+
+function hexMix(h1, h2, t) {
+  const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const a = p(h1), b = p(h2);
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+/* ================================================================
+   BLOOMS
+   ================================================================ */
+const BLOOMS = {
+  rose() {
+    const cx = 100, cy = 110;
+    let s = `<circle cx="${cx}" cy="${cy}" r="74" fill="url(#bloomGlow)"/>`;
+    const layers = [
+      { n: 8, len: 58, wid: 28, rot: 0,  g: 'roseA' },
+      { n: 7, len: 45, wid: 22, rot: 24, g: 'roseB' },
+      { n: 5, len: 31, wid: 16, rot: 48, g: 'roseC' }
+    ];
+    for (const L of layers) {
+      for (let i = 0; i < L.n; i++) {
+        const a = (360 / L.n) * i + L.rot;
+        s += `<path d="${petal(L.len, L.wid)}" fill="url(#${L.g})" transform="translate(${cx} ${cy}) rotate(${a.toFixed(2)})" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>`;
+      }
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="10.5" fill="#4d0620"/>
+          <path d="M100,110 c-7.5,-2.2 -8.5,-12.5 0,-13.5 c7.5,1 7.5,10.5 0,13.5" fill="none" stroke="#ff9db4" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>`;
+    return s;
+  },
+  lily() {
+    const cx = 100, cy = 110;
+    let s = `<circle cx="${cx}" cy="${cy}" r="86" fill="url(#bloomGlow)"/>`;
+    for (let i = 0; i < 6; i++) {
+      const a = 60 * i;
+      s += `<g transform="translate(${cx} ${cy}) rotate(${a})">
+              <path d="M0,0 C-14,-20 -17.5,-54 0,-79 C17.5,-54 14,-20 0,0 Z" fill="url(#lilyG)" stroke="rgba(255,200,220,0.3)" stroke-width="1"/>
+              <path d="M0,-9 C-4.2,-26 -3.2,-50 0,-66" fill="none" stroke="#f0bcd0" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+              <path d="M0,-9 C4.2,-26 3.2,-50 0,-66" fill="none" stroke="#ffe4ee" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+            </g>`;
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = 60 * i + 15;
+      s += `<g transform="translate(${cx} ${cy}) rotate(${a})">
+              <path d="M0,0 Q 3.5,-22 0,-45" fill="none" stroke="#cbd97a" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="0" cy="-48" rx="4.2" ry="7.6" fill="#e08a3c"/>
+              <ellipse cx="-1" cy="-50" rx="1.6" ry="3" fill="#ffc98a" opacity="0.85"/>
+            </g>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="6.2" fill="#e8f2ac"/><circle cx="${cx - 1.6}" cy="${cy - 1.6}" r="2.4" fill="#ffffff" opacity="0.9"/>`;
+    return s;
+  },
+  sunflower() {
+    const cx = 100, cy = 110;
+    let s = `<circle cx="${cx}" cy="${cy}" r="86" fill="url(#bloomGlow)"/>`;
+    const rings = [
+      { n: 26, len: 60, wid: 9.5, rot: 0,  c: '#f5a623' },
+      { n: 26, len: 53, wid: 8.5, rot: 7,  c: '#ffc93c' },
+      { n: 20, len: 42, wid: 8,   rot: 13, c: '#ffe066' }
+    ];
+    for (const R of rings) {
+      for (let i = 0; i < R.n; i++) {
+        const a = (360 / R.n) * i + R.rot;
+        s += `<path d="${petal(R.len, R.wid)}" fill="${R.c}" transform="translate(${cx} ${cy}) rotate(${a.toFixed(2)})" opacity="0.97" stroke="rgba(200,100,0,0.2)" stroke-width="1"/>`;
+      }
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="40" fill="url(#sfCenter)"/>`;
+    for (let ring = 1; ring <= 6; ring++) {
+      const rr = ring * 6.1;
+      const n  = Math.max(6, Math.round(ring * 5.4));
+      for (let i = 0; i < n; i++) {
+        const a = (360 / n) * i + ring * 11;
+        const rad = a * Math.PI / 180;
+        const x = cx + Math.cos(rad) * rr;
+        const y = cy + Math.sin(rad) * rr;
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.7 - ring * 0.14).toFixed(1)}" fill="${ring % 2 ? '#3a2008' : '#8a5a22'}" opacity="0.85"/>`;
+      }
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#c98f3a" stroke-width="1.4" opacity="0.5"/>`;
+    return s;
+  },
+  kadam() {
+    const cx = 100, cy = 110, R = 36;
+    const N = 118;
+    const dots = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y   = 1 - (i / (N - 1)) * 2;
+      const rad = Math.sqrt(Math.max(0, 1 - y * y));
+      const th  = golden * i;
+      dots.push({ x: cx + Math.cos(th) * rad * R, y: cy + y * R * 0.95, z: y, r: 3.0 + 2.8 * ((y + 1) / 2) });
+    }
+    dots.sort((a, b) => a.z - b.z);
+    let s = `<circle cx="${cx}" cy="${cy}" r="52" fill="url(#kadamGlow)"/>`;
+    for (let i = 0; i < 30; i++) {
+      const a   = (360 / 30) * i + rnd(-4, 4);
+      const len = R * rnd(1.02, 1.32);
+      const rad = a * Math.PI / 180;
+      const x2  = cx + Math.cos(rad) * len;
+      const y2  = cy + Math.sin(rad) * len * 0.95;
+      s += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#dbe88b" stroke-width="1.1" opacity="0.45" stroke-linecap="round"/>
+            <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="1.7" fill="#fffbe0" opacity="0.9"/>`;
+    }
+    for (const d of dots) {
+      const t   = (d.z + 1) / 2;
+      const col = hexMix('#63721f', '#f8fcd2', t);
+      s += `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(2)}" fill="${col}" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/>`;
+      if (t > 0.62) {
+        s += `<circle cx="${(d.x - d.r * 0.3).toFixed(1)}" cy="${(d.y - d.r * 0.34).toFixed(1)}" r="${(d.r * 0.32).toFixed(2)}" fill="#ffffff" opacity="0.55"/>`;
+      }
+    }
+    return s;
+  }
+};
+
+/* ================================================================
+   PLANT BUILDER
+   ================================================================ */
+function leafShape(x, y, angle, scale) {
+  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+            <path d="M0,0 C 20,-15 55,-11 80,8 C 56,27 20,21 0,0 Z" fill="url(#leafG)" stroke="rgba(0,50,0,0.2)" stroke-width="1"/>
+            <path d="M5,2 C 27,-2 52,2 72,9" fill="none" stroke="#1c4a24" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+          </g>`;
+}
+
+function plantSVG(kind) {
+  const bloom = BLOOMS[kind]();
+  const stem = `M100,522 C 90,430 111,300 100,148`;
+  const leaves = leafShape(99, 452, -22, 0.86) + leafShape(101, 372, 202, 0.92) + leafShape(100, 292, -16, 0.74) + leafShape(101, 222, 196, 0.62);
+  return `
+  <svg viewBox="0 0 200 520" xmlns="http://www.w3.org/2000/svg">
+    <path d="${stem}" fill="none" stroke="url(#stemG)" stroke-width="7" stroke-linecap="round"/>
+    ${leaves}
+    <g class="bloom-g">${bloom}</g>
+  </svg>`;
+}
+
+const gardenEl = document.getElementById('garden');
+const KIND_POOL = ['rose', 'lily', 'sunflower', 'kadam'];
+
+/* MUCH MORE FLOWERS - Moved up and scaled */
+const GARDEN_LAYOUT = [
+  { k: 'kadam',     x:  3, h: 60, gd: 0.1, dur: 7.4, op: 0.8 },
+  { k: 'lily',      x:  9, h: 75, gd: 0.2, dur: 8.1, op: 1   },
+  { k: 'rose',      x: 15, h: 55, gd: 0.3, dur: 6.9, op: 0.9 },
+  { k: 'sunflower', x: 22, h: 85, gd: 0.4, dur: 9.2, op: 1   },
+  { k: 'kadam',     x: 30, h: 65, gd: 0.5, dur: 7.9, op: 0.9 },
+  { k: 'lily',      x: 37, h: 70, gd: 0.6, dur: 8.6, op: 1   },
+  { k: 'rose',      x: 44, h: 60, gd: 0.7, dur: 7.1, op: 0.9 },
+  { k: 'sunflower', x: 52, h: 90, gd: 0.8, dur: 9.5, op: 1   },
+  { k: 'kadam',     x: 60, h: 75, gd: 0.9, dur: 8.2, op: 1   },
+  { k: 'lily',      x: 68, h: 65, gd: 1.0, dur: 7.6, op: 0.9 },
+  { k: 'rose',      x: 75, h: 85, gd: 1.1, dur: 8.8, op: 1   },
+  { k: 'sunflower', x: 83, h: 70, gd: 1.2, dur: 9.1, op: 0.9 },
+  { k: 'kadam',     x: 90, h: 80, gd: 1.3, dur: 7.3, op: 1   },
+  { k: 'lily',      x: 97, h: 55, gd: 1.4, dur: 8.4, op: 0.8 }
+];
+
+function createPlant(kind, xPercent, heightVmin, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'plant';
+  el.style.setProperty('--x',   xPercent + '%');
+  el.style.setProperty('--h',   heightVmin + 'vmin');
+  el.style.setProperty('--gd',  (opts.gd  ?? 0) + 's');
+  el.style.setProperty('--dur', (opts.dur ?? rnd(7, 9.5)) + 's');
+  el.style.setProperty('--hdur', ((opts.dur ?? 8) * 0.68) + 's');
+  el.style.setProperty('--op',  opts.op ?? 1);
+  el.innerHTML = plantSVG(kind);
+  return el;
+}
+
+GARDEN_LAYOUT.forEach(p => {
+  gardenEl.appendChild(createPlant(p.k, p.x, p.h, { gd: p.gd, dur: p.dur, op: p.op }));
+});
+
+/* ================================================================
+   STARS
+   ================================================================ */
+(function buildStars() {
+  const el = document.getElementById('stars');
+  let html = '';
+  const count = window.innerWidth < 600 ? 120 : 200;
+  for (let i = 0; i < count; i++) {
+    const s = rnd(0.8, 2.5);
+    html += `<span class="star" style="
+      left:${rnd(0, 100).toFixed(2)}%;
+      top:${rnd(0, 60).toFixed(2)}%;
+      width:${s.toFixed(2)}px;
+      height:${s.toFixed(2)}px;
+      --tw:${rnd(2.2, 6.5).toFixed(2)}s;
+      --td:${rnd(0, 6).toFixed(2)}s;"></span>`;
+  }
+  el.innerHTML += html;
+})();
+
+/* ================================================================
+   FIREFLIES
+   ================================================================ */
+(function buildFireflies() {
+  const el = document.getElementById('fireflies');
+  let html = '';
+  const count = window.innerWidth < 600 ? 20 : 35;
+  for (let i = 0; i < count; i++) {
+    const size = rnd(4, 7);
+    html += `<span class="firefly" style="
+      left:${rnd(2, 98).toFixed(2)}%;
+      top:${rnd(40, 95).toFixed(2)}%;
+      width:${size.toFixed(1)}px;
+      height:${size.toFixed(1)}px;
+      --fx:${rnd(-120, 120).toFixed(1)}px;
+      --fy:${rnd(-100, 50).toFixed(1)}px;
+      --fd:${rnd(9, 20).toFixed(1)}s;
+      --fb:${rnd(1.6, 4).toFixed(2)}s;
+      --fdelay:${rnd(0, 6).toFixed(2)}s;"></span>`;
+  }
+  el.innerHTML = html;
+})();
+
+/* ================================================================
+   LUSH MULTI-LAYER GRASS
+   ================================================================ */
+(function buildGrass() {
+  const W = 1400, H = 200;
+  // Colors for back, mid, front grass
+  const layers = [
+    { color: '#06120a', count: 120, maxH: 190, minH: 100, width: 4 },   // Long (back)
+    { color: '#0a1f10', count: 140, maxH: 130, minH: 60,  width: 3 },   // Medium
+    { color: '#10331a', count: 160, maxH: 80,  minH: 30,  width: 2.5 }  // Short (front)
+  ];
+
+  let svgContent = '';
+  
+  layers.forEach(L => {
+    for (let i = 0; i < L.count; i++) {
+      const x    = rnd(-20, W + 20);
+      const bh   = rnd(L.minH, L.maxH);
+      const lean = rnd(-70, 70);
+      const sw   = rnd(1.5, L.width);
+      svgContent += `<path d="M${x.toFixed(1)},${H} Q ${(x + lean * 0.35).toFixed(1)},${(H - bh * 0.62).toFixed(1)} ${(x + lean).toFixed(1)},${(H - bh).toFixed(1)}" fill="none" stroke="${L.color}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
+    }
+  });
+
+  document.getElementById('grass').innerHTML = `<svg class="grass-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${svgContent}</svg>`;
+})();
+
+/* ================================================================
+   FALLING PETALS
+   ================================================================ */
+const petalPalette = [
+  'linear-gradient(135deg,#ffe0ec,#ff7fa8)',
+  'linear-gradient(135deg,#fff6f9,#ffd0e0)',
+  'linear-gradient(135deg,#ffe9a8,#ffb347)',
+  'linear-gradient(135deg,#f7ffd0,#c6e06a)',
+  'linear-gradient(135deg,#ffd6e6,#e0559a)'
+];
+
+const petalsEl = document.getElementById('petals');
+
+function spawnPetal(burst = false, x = 50, y = 50) {
+  const p = document.createElement('span');
+  p.className = 'petal';
+  const size = rnd(12, 24); // Larger petals
+  p.style.setProperty('--s',  size.toFixed(1) + 'px');
+  p.style.setProperty('--pc', pick(petalPalette));
+  p.style.setProperty('--dx', rnd(-140, 140).toFixed(0) + 'px');
+
+  if (burst) {
+    p.style.left = x + '%';
+    p.style.top  = y + '%';
+    p.style.animation = 'none';
+    petalsEl.appendChild(p);
+
+    const angle = rnd(0, Math.PI * 2);
+    const dist  = rnd(80, 300);
+    const dx    = Math.cos(angle) * dist;
+    const dy    = Math.sin(angle) * dist + 120;
+
+    requestAnimationFrame(() => {
+      p.style.transition = `transform ${rnd(1.4, 2.4).toFixed(2)}s cubic-bezier(.15,.7,.3,1), opacity 1.6s ease-out`;
+      p.style.transform  = `translate3d(${dx.toFixed(0)}px, ${dy.toFixed(0)}px, 0) rotate(${rnd(-720, 720).toFixed(0)}deg)`;
+      p.style.opacity    = '0';
+    });
+    setTimeout(() => p.remove(), 2800);
+  } else {
+    p.style.left = rnd(-5, 100).toFixed(2) + '%';
+    p.style.setProperty('--pf', rnd(10, 20).toFixed(1) + 's');
+    p.style.setProperty('--pd', rnd(-20, 0).toFixed(1) + 's');
+    petalsEl.appendChild(p);
+    setTimeout(() => p.remove(), 24000);
+  }
+}
+
+const petalCount = window.innerWidth < 600 ? 25 : 40;
+for (let i = 0; i < petalCount; i++) spawnPetal();
+
+/* ================================================================
+   BUTTERFLY INTERACTION & MODAL
+   ================================================================ */
+const butterfly = document.getElementById('butterfly');
+const modal = document.getElementById('modal');
+const closeModal = document.getElementById('closeModal');
+const initialMessage = document.getElementById('initialMessage');
+const hint = document.getElementById('hint');
+
+function openModal(e) {
+  if (e) e.stopPropagation();
+  if (modal.classList.contains('show')) return;
+  modal.classList.add('show');
+  if (hint) hint.classList.add('gone');
+  if (initialMessage) initialMessage.classList.add('fade-out');
+
+  const position = butterfly.getBoundingClientRect();
+  butterfly.style.animation = 'none';
+  butterfly.style.top = `${position.top}px`;
+  butterfly.style.left = `${position.left}px`;
+  requestAnimationFrame(() => {
+    butterfly.style.transition = 'top 1s ease-in-out, left 1s ease-in-out, opacity 1s ease-in-out';
+    butterfly.style.top = '-20%';
+    butterfly.style.left = '80%';
+    butterfly.style.opacity = '0';
+  });
+}
+
+function closeModalFunc() {
+  modal.classList.remove('show');
+  
+  // Respawn butterfly
+  setTimeout(() => {
+    butterfly.style.transition = 'none';
+    butterfly.style.animation = 'none';
+    butterfly.style.top = '60%';
+    butterfly.style.left = '-10%';
+    butterfly.style.opacity = '1';
+    requestAnimationFrame(() => {
+      butterfly.style.animation = '';
+      butterfly.style.top = '';
+      butterfly.style.left = '';
+    });
+  }, 600);
+}
+
+butterfly.addEventListener('click', openModal);
+butterfly.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    openModal(e);
+  }
+});
+closeModal.addEventListener('click', closeModalFunc);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModalFunc();
+});
+
+/* ================================================================
+   INTERACTION — plant a flower wherever you click
+   ================================================================ */
+let planted = 0;
+function handleTap(e) {
+  if (e.target.closest('.message') || e.target.closest('.butterfly-wrapper') || e.target.closest('.modal-content')) return;
+
+  const clientX = e.clientX || (e.touches && e.touches[0].clientX) || (e.changedTouches && e.changedTouches[0].clientX);
+  const clientY = e.clientY || (e.touches && e.touches[0].clientY) || (e.changedTouches && e.changedTouches[0].clientY);
+
+  if (!clientX) return;
+
+  const xPct = (clientX / window.innerWidth) * 100;
+  const clampedX = Math.min(94, Math.max(6, xPct));
+
+  if (planted < 50) {
+    const kind = pick(KIND_POOL);
+    const h    = rnd(50, 90); // Large flowers for new plants
+    const plant = createPlant(kind, clampedX, h, {
+      gd: 0,
+      dur: rnd(6.8, 9.6),
+      op: 1
+    });
+    gardenEl.appendChild(plant);
+    planted++;
+  }
+
+  // Petal burst
+  const bx = (clientX / window.innerWidth) * 100;
+  const by = (clientY / window.innerHeight) * 100;
+  for (let i = 0; i < 12; i++) {
+    spawnPetal(true, bx, by);
+  }
+  
+  if (hint && !hint.classList.contains('gone') && !modal.classList.contains('show')) {
+    hint.classList.add('gone');
+  }
+}
+
+document.addEventListener('click', handleTap);
+document.addEventListener('touchstart', handleTap, { passive: true });
+
+/* ================================================================
+   3D PARALLAX ENGINE
+   ================================================================ */
+let targetX = 0, targetY = 0;
+let currentX = 0, currentY = 0;
+
+window.addEventListener('mousemove', (e) => {
+  targetX = (e.clientX / window.innerWidth  - 0.5) * 2;
+  targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 0) {
+    const touch = e.touches[0];
+    targetX = (touch.clientX / window.innerWidth  - 0.5) * 2;
+    targetY = (touch.clientY / window.innerHeight - 0.5) * 2;
+  }
+}, { passive: true });
+
+const layers = {
+  sky:       document.querySelector('.layer-sky'),
+  moon:      document.querySelector('.layer-moon'),
+  stars:     document.querySelector('.layer-stars'),
+  hillsB:    document.querySelector('.layer-hills-b'),
+  hillsF:    document.querySelector('.layer-hills-f'),
+  flowers:   document.querySelector('.layer-flowers'),
+  grass:     document.querySelector('.layer-grass'),
+  petals:    document.querySelector('.layer-petals'),
+  fireflies: document.querySelector('.layer-fireflies')
+};
+
+const baseTransforms = {
+  sky:       'translateZ(-500px) scale(1.6)',
+  moon:      'translateZ(-400px) scale(1.5)',
+  stars:     'translateZ(-300px) scale(1.4)',
+  hillsB:    'translateZ(-200px) scale(1.3) translateY(10vh)',
+  hillsF:    'translateZ(-100px) scale(1.15) translateY(10vh)',
+  flowers:   'translateZ(0) translateY(var(--garden-offset)) scale(1.1)',
+  grass:     'translateZ(60px) translateY(var(--garden-offset)) scale(1.12)',
+  petals:    'translateZ(80px)',
+  fireflies: 'translateZ(50px) scale(1.02)'
+};
+
+const depthFactors = {
+  sky:       -25,
+  moon:      -35,
+  stars:     -45,
+  hillsB:    -55,
+  hillsF:    -65,
+  flowers:    15,
+  grass:      25,
+  petals:     35,
+  fireflies:  25
+};
+
+function animateParallax() {
+  currentX += (targetX - currentX) * 0.045;
+  currentY += (targetY - currentY) * 0.045;
+
+  for (const key in layers) {
+    if (!layers[key]) continue;
+    const dx = currentX * depthFactors[key];
+    const dy = currentY * depthFactors[key];
+    layers[key].style.transform = `${baseTransforms[key]} translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+  }
+
+  requestAnimationFrame(animateParallax);
+}
+animateParallax();
+</script>
+
+</body>
+</html>
