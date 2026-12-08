@@ -38,7 +38,7 @@ body {
 }
 
 /* ============================================================
-   1. 3D SCENE WRAPPER
+   1. 3D SCENE WRAPPER (Optimized for GPU)
    ============================================================ */
 .scene {
   position: fixed;
@@ -47,6 +47,7 @@ body {
   perspective-origin: 50% 40%;
   overflow: hidden;
   isolation: isolate;
+  transform: translateZ(0); /* Force GPU acceleration */
 }
 
 .scene::after {
@@ -63,6 +64,7 @@ body {
   inset: 0;
   transform-style: preserve-3d;
   will-change: transform;
+  backface-visibility: hidden;
   pointer-events: none;
 }
 
@@ -102,7 +104,7 @@ body {
   top: 35%;
   width: 60vmin;
   height: 60vmin;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateZ(0);
   border-radius: 50%;
   background: radial-gradient(
     circle at 45% 40%,
@@ -118,6 +120,7 @@ body {
               0 0 180px 60px rgba(255, 180, 120, 0.15);
   animation: moonBreath 14s ease-in-out infinite alternate;
   pointer-events: none;
+  will-change: transform;
 }
 
 @keyframes moonBreath {
@@ -126,16 +129,15 @@ body {
 }
 
 /* ============================================================
-   3. STARS & SHOOTING STAR
+   3. STARS & SHOOTING STAR (Optimized shadows)
    ============================================================ */
 .star {
   position: absolute;
-  background: #fff;
   border-radius: 50%;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9),
-              0 0 16px rgba(200, 220, 255, 0.6);
+  background: radial-gradient(circle, #fff 10%, transparent 70%);
   animation: twinkle var(--tw, 4s) ease-in-out infinite alternate;
   animation-delay: var(--td, 0s);
+  will-change: transform, opacity;
 }
 
 @keyframes twinkle {
@@ -190,9 +192,9 @@ body {
 }
 
 /* ============================================================
-   5. LUSH GARDEN & FLOWERS (Zoomed In & Moved Up)
+   5. LUSH GARDEN & FLOWERS (GPU Optimized Growth)
    ============================================================ */
-.plant {
+.plant-wrapper {
   position: absolute;
   bottom: 0;
   left: var(--x);
@@ -201,15 +203,15 @@ body {
   margin-left: calc(var(--h) * -0.225);
   transform-origin: 50% 100%;
   opacity: var(--op, 1);
-  will-change: transform, clip-path;
-  animation:
+  will-change: transform;
+  animation: 
     plantGrow 2.5s cubic-bezier(0.22, 0.85, 0.3, 1) var(--gd, 0s) both,
     plantSway var(--dur, 8s) ease-in-out var(--gd, 0s) infinite alternate;
 }
 
 @keyframes plantGrow {
-  from { clip-path: inset(100% 0 0 0); }
-  to   { clip-path: inset(0 0 0 0);    }
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
 }
 
 @keyframes plantSway {
@@ -217,13 +219,32 @@ body {
   to   { transform: rotate(2.5deg);  }
 }
 
+.plant {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* CSS Glow instead of expensive SVG drop-shadow */
+.plant-glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: 140%;
+  height: 40%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(255, 150, 190, 0.35) 0%, rgba(255, 200, 100, 0.1) 50%, transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(8px);
+  z-index: -1;
+}
+
 .plant svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 25px rgba(255, 150, 190, 0.4))
-          drop-shadow(0 0 50px rgba(255, 200, 100, 0.2));
 }
 
 .bloom-g {
@@ -239,7 +260,7 @@ body {
 }
 
 /* ============================================================
-   6. MULTI-LAYER GRASS (Long, Medium, Short)
+   6. MULTI-LAYER GRASS
    ============================================================ */
 .grass-svg {
   position: absolute;
@@ -250,20 +271,17 @@ body {
 }
 
 /* ============================================================
-   7. FIREFLIES
+   7. FIREFLIES (Optimized shadows)
    ============================================================ */
 .firefly {
   position: absolute;
-  width: 6px;
-  height: 6px;
   border-radius: 50%;
-  background: #fff6c9;
-  box-shadow: 0 0 14px 5px rgba(255, 225, 140, 0.8),
-              0 0 32px 12px rgba(255, 200, 100, 0.35);
+  background: radial-gradient(circle, #fff6c9 20%, rgba(255, 225, 140, 0.4) 60%, transparent 100%);
   animation:
     fly var(--fd, 14s) ease-in-out infinite alternate,
     blink var(--fb, 2.6s) ease-in-out infinite alternate;
   animation-delay: var(--fdelay, 0s);
+  will-change: transform, opacity;
 }
 
 @keyframes fly {
@@ -277,7 +295,7 @@ body {
 }
 
 /* ============================================================
-   8. PETALS
+   8. PETALS (Optimized shadows)
    ============================================================ */
 .petal {
   position: absolute;
@@ -289,8 +307,7 @@ body {
   opacity: 0;
   animation: petalFall var(--pf, 13s) linear infinite;
   animation-delay: var(--pd, 0s);
-  will-change: transform;
-  box-shadow: 0 0 10px rgba(255, 150, 200, 0.5);
+  will-change: transform, opacity;
 }
 
 @keyframes petalFall {
@@ -301,7 +318,7 @@ body {
 }
 
 /* ============================================================
-   9. GLOWING BUTTERFLY
+   9. GLOWING BUTTERFLY (Transform-based flight)
    ============================================================ */
 .butterfly-wrapper {
   position: absolute;
@@ -310,15 +327,26 @@ body {
   cursor: pointer;
   width: 60px;
   height: 60px;
-  animation: flyPath 22s ease-in-out infinite,
-             butterflyGlow 2.8s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.55))
-      drop-shadow(0 0 20px rgba(255, 150, 200, 0.35));
+  top: 50%;
+  left: 50%;
+  margin: -30px 0 0 -30px; /* Center it for transform math */
+  animation: flyPath 22s ease-in-out infinite;
   transition: transform 0.3s ease;
+  will-change: transform;
+}
+
+.butterfly-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle, rgba(255, 220, 120, 0.45) 0%, rgba(255, 150, 200, 0.2) 50%, transparent 70%);
+  border-radius: 50%;
+  animation: butterflyGlow 2.8s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
 .butterfly-wrapper:hover {
-  transform: scale(1.2);
+  transform: scale(1.15);
 }
 
 .butterfly-wrapper:hover,
@@ -333,14 +361,8 @@ body {
 }
 
 @keyframes butterflyGlow {
-  from {
-    filter: drop-shadow(0 0 7px rgba(255, 220, 120, 0.45))
-            drop-shadow(0 0 16px rgba(255, 150, 200, 0.28));
-  }
-  to {
-    filter: drop-shadow(0 0 11px rgba(255, 220, 120, 0.7))
-            drop-shadow(0 0 25px rgba(255, 150, 200, 0.45));
-  }
+  from { transform: scale(0.9); opacity: 0.6; }
+  to   { transform: scale(1.1); opacity: 1; }
 }
 
 .butterfly {
@@ -354,35 +376,43 @@ body {
   to   { transform: scaleY(0.6) rotate(5deg); }
 }
 
+/* GPU Accelerated Flight Paths (No top/left) */
 @keyframes flyPath {
-  0%   { top: 60%; left: -10%; }
-  15%  { top: 30%; left: 20%; }
-  30%  { top: 50%; left: 50%; }
-  45%  { top: 20%; left: 80%; }
-  60%  { top: 70%; left: 110%; }
-  75%  { top: 40%; left: 70%; }
-  90%  { top: 60%; left: 30%; }
-  100% { top: 60%; left: -10%; }
+  0%   { transform: translate3d(-40vw, 20vh, 0) rotate(0deg); }
+  15%  { transform: translate3d(-20vw, -10vh, 0) rotate(10deg); }
+  30%  { transform: translate3d(10vw, 10vh, 0) rotate(-5deg); }
+  45%  { transform: translate3d(40vw, -20vh, 0) rotate(15deg); }
+  60%  { transform: translate3d(60vw, 30vh, 0) rotate(-10deg); }
+  75%  { transform: translate3d(20vw, -5vh, 0) rotate(10deg); }
+  90%  { transform: translate3d(-20vw, 20vh, 0) rotate(-5deg); }
+  100% { transform: translate3d(-40vw, 20vh, 0) rotate(0deg); }
 }
 
 @keyframes phoneFlight {
-  0%   { top: 44%; left: 8%; }
-  20%  { top: 34%; left: 28%; }
-  40%  { top: 48%; left: 54%; }
-  60%  { top: 27%; left: 74%; }
-  80%  { top: 52%; left: 48%; }
-  100% { top: 44%; left: 8%; }
+  0%   { transform: translate3d(-35vw, 5vh, 0) rotate(0deg); }
+  20%  { transform: translate3d(-15vw, -15vh, 0) rotate(10deg); }
+  40%  { transform: translate3d(15vw, 10vh, 0) rotate(-5deg); }
+  60%  { transform: translate3d(35vw, -20vh, 0) rotate(15deg); }
+  80%  { transform: translate3d(10vw, 5vh, 0) rotate(-10deg); }
+  100% { transform: translate3d(-35vw, 5vh, 0) rotate(0deg); }
 }
 
 @media (max-width: 600px) {
   .butterfly-wrapper {
-    animation: phoneFlight 24s ease-in-out infinite,
-               butterflyGlow 2.8s ease-in-out infinite alternate;
+    animation: phoneFlight 24s ease-in-out infinite;
   }
 }
 
+/* Fly away animation for modal */
+.butterfly-wrapper.fly-away {
+  animation: none !important;
+  transition: transform 1s cubic-bezier(0.4, 0, 1, 1), opacity 1s ease-in-out;
+  transform: translate3d(40vw, -100vh, 0) rotate(45deg) scale(0.5);
+  opacity: 0;
+}
+
 /* ============================================================
-   10. INITIAL MESSAGE (Fades out when butterfly clicked)
+   10. INITIAL MESSAGE
    ============================================================ */
 .message {
   position: absolute;
@@ -460,7 +490,7 @@ body {
 }
 
 /* ============================================================
-   11. BUTTERFLY MODAL (Glassmorphism)
+   11. BUTTERFLY MODAL
    ============================================================ */
 .modal-overlay {
   position: fixed;
@@ -475,6 +505,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.6s ease;
+  will-change: opacity;
 }
 
 .modal-overlay.show {
@@ -495,6 +526,7 @@ body {
   transform: scale(0.9) translateY(20px);
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  will-change: transform;
 }
 
 .modal-overlay.show .modal-content {
@@ -573,7 +605,6 @@ body {
   to   { opacity: 1; transform: translateX(-50%) translateY(0);    }
 }
 
-/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -586,9 +617,6 @@ body {
 
 <body>
 
-<!-- ============================================================
-     SCENE
-     ============================================================ -->
 <div class="scene" id="scene">
   <div class="layer layer-sky"></div>
   
@@ -609,31 +637,21 @@ body {
   
   <div class="layer layer-fireflies" id="fireflies"></div>
   
-  <!-- Garden (Flowers) -->
   <div class="layer layer-flowers" id="garden"></div>
   
-  <!-- Multi-layered Grass -->
   <div class="layer layer-grass" id="grass"></div>
   
-  <!-- Petals -->
   <div class="layer layer-petals" id="petals"></div>
 </div>
 
-<!-- ============================================================
-     GLOWING BUTTERFLY
-     ============================================================ -->
 <div class="butterfly-wrapper" id="butterfly" role="button" tabindex="0" aria-label="Tap the butterfly">
   <svg class="butterfly" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <!-- Left Wing -->
     <path d="M50,50 C30,10 0,20 10,50 C15,70 35,75 50,55 Z" fill="url(#wingGradL)" stroke="#ffd6e6" stroke-width="1.5"/>
     <path d="M50,50 C30,80 5,90 15,65 C25,55 40,60 50,55 Z" fill="url(#wingGradL)" stroke="#ffd6e6" stroke-width="1.5"/>
-    <!-- Right Wing -->
     <path d="M50,50 C70,10 100,20 90,50 C85,70 65,75 50,55 Z" fill="url(#wingGradR)" stroke="#ffd6e6" stroke-width="1.5"/>
     <path d="M50,50 C70,80 95,90 85,65 C75,55 60,60 50,55 Z" fill="url(#wingGradR)" stroke="#ffd6e6" stroke-width="1.5"/>
-    <!-- Body -->
     <ellipse cx="50" cy="52" rx="4" ry="15" fill="#fff" />
     <circle cx="50" cy="38" r="5" fill="#fff" />
-    <!-- Antennae -->
     <path d="M50,35 Q45,20 35,15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
     <path d="M50,35 Q55,20 65,15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
     <defs>
@@ -649,9 +667,6 @@ body {
   </svg>
 </div>
 
-<!-- ============================================================
-     BUTTERFLY MODAL (Hidden by default)
-     ============================================================ -->
 <div class="modal-overlay" id="modal">
   <div class="modal-content">
     <span class="close-btn" id="closeModal">&times;</span>
@@ -666,9 +681,6 @@ body {
   </div>
 </div>
 
-<!-- ============================================================
-     INITIAL MESSAGE
-     ============================================================ -->
 <section class="message" id="initialMessage" aria-label="A message for you">
   <p class="eyebrow">✦ &nbsp;for you, always&nbsp; ✦</p>
   <h1>
@@ -682,9 +694,6 @@ body {
 
 <p class="hint" id="hint">tap the butterfly ✨</p>
 
-<!-- ============================================================
-     SHARED SVG GRADIENTS
-     ============================================================ -->
 <svg id="svg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
   <defs>
     <linearGradient id="stemG" x1="0" y1="0" x2="0" y2="1">
@@ -737,9 +746,6 @@ body {
 </svg>
 
 <script>
-/* ================================================================
-   ENGINE
-   ================================================================ */
 const rnd  = (a, b) => a + Math.random() * (b - a);
 const pick = arr   => arr[Math.floor(Math.random() * arr.length)];
 
@@ -753,9 +759,6 @@ function hexMix(h1, h2, t) {
   return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 
-/* ================================================================
-   BLOOMS
-   ================================================================ */
 const BLOOMS = {
   rose() {
     const cx = 100, cy = 110;
@@ -860,9 +863,6 @@ const BLOOMS = {
   }
 };
 
-/* ================================================================
-   PLANT BUILDER
-   ================================================================ */
 function leafShape(x, y, angle, scale) {
   return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
             <path d="M0,0 C 20,-15 55,-11 80,8 C 56,27 20,21 0,0 Z" fill="url(#leafG)" stroke="rgba(0,50,0,0.2)" stroke-width="1"/>
@@ -875,6 +875,7 @@ function plantSVG(kind) {
   const stem = `M100,522 C 90,430 111,300 100,148`;
   const leaves = leafShape(99, 452, -22, 0.86) + leafShape(101, 372, 202, 0.92) + leafShape(100, 292, -16, 0.74) + leafShape(101, 222, 196, 0.62);
   return `
+  <div class="plant-glow"></div>
   <svg viewBox="0 0 200 520" xmlns="http://www.w3.org/2000/svg">
     <path d="${stem}" fill="none" stroke="url(#stemG)" stroke-width="7" stroke-linecap="round"/>
     ${leaves}
@@ -885,7 +886,6 @@ function plantSVG(kind) {
 const gardenEl = document.getElementById('garden');
 const KIND_POOL = ['rose', 'lily', 'sunflower', 'kadam'];
 
-/* MUCH MORE FLOWERS - Moved up and scaled */
 const GARDEN_LAYOUT = [
   { k: 'kadam',     x:  3, h: 60, gd: 0.1, dur: 7.4, op: 0.8 },
   { k: 'lily',      x:  9, h: 75, gd: 0.2, dur: 8.1, op: 1   },
@@ -904,31 +904,33 @@ const GARDEN_LAYOUT = [
 ];
 
 function createPlant(kind, xPercent, heightVmin, opts = {}) {
-  const el = document.createElement('div');
-  el.className = 'plant';
-  el.style.setProperty('--x',   xPercent + '%');
-  el.style.setProperty('--h',   heightVmin + 'vmin');
-  el.style.setProperty('--gd',  (opts.gd  ?? 0) + 's');
-  el.style.setProperty('--dur', (opts.dur ?? rnd(7, 9.5)) + 's');
-  el.style.setProperty('--hdur', ((opts.dur ?? 8) * 0.68) + 's');
-  el.style.setProperty('--op',  opts.op ?? 1);
-  el.innerHTML = plantSVG(kind);
-  return el;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'plant-wrapper';
+  wrapper.style.setProperty('--x',   xPercent + '%');
+  wrapper.style.setProperty('--h',   heightVmin + 'vmin');
+  wrapper.style.setProperty('--gd',  (opts.gd  ?? 0) + 's');
+  wrapper.style.setProperty('--dur', (opts.dur ?? rnd(7, 9.5)) + 's');
+  wrapper.style.setProperty('--hdur', ((opts.dur ?? 8) * 0.68) + 's');
+  wrapper.style.setProperty('--op',  opts.op ?? 1);
+  
+  const inner = document.createElement('div');
+  inner.className = 'plant';
+  inner.innerHTML = plantSVG(kind);
+  wrapper.appendChild(inner);
+  
+  return wrapper;
 }
 
 GARDEN_LAYOUT.forEach(p => {
   gardenEl.appendChild(createPlant(p.k, p.x, p.h, { gd: p.gd, dur: p.dur, op: p.op }));
 });
 
-/* ================================================================
-   STARS
-   ================================================================ */
 (function buildStars() {
   const el = document.getElementById('stars');
   let html = '';
   const count = window.innerWidth < 600 ? 120 : 200;
   for (let i = 0; i < count; i++) {
-    const s = rnd(0.8, 2.5);
+    const s = rnd(1, 2.5);
     html += `<span class="star" style="
       left:${rnd(0, 100).toFixed(2)}%;
       top:${rnd(0, 60).toFixed(2)}%;
@@ -940,15 +942,12 @@ GARDEN_LAYOUT.forEach(p => {
   el.innerHTML += html;
 })();
 
-/* ================================================================
-   FIREFLIES
-   ================================================================ */
 (function buildFireflies() {
   const el = document.getElementById('fireflies');
   let html = '';
   const count = window.innerWidth < 600 ? 20 : 35;
   for (let i = 0; i < count; i++) {
-    const size = rnd(4, 7);
+    const size = rnd(6, 10);
     html += `<span class="firefly" style="
       left:${rnd(2, 98).toFixed(2)}%;
       top:${rnd(40, 95).toFixed(2)}%;
@@ -963,16 +962,12 @@ GARDEN_LAYOUT.forEach(p => {
   el.innerHTML = html;
 })();
 
-/* ================================================================
-   LUSH MULTI-LAYER GRASS
-   ================================================================ */
 (function buildGrass() {
   const W = 1400, H = 200;
-  // Colors for back, mid, front grass
   const layers = [
-    { color: '#06120a', count: 120, maxH: 190, minH: 100, width: 4 },   // Long (back)
-    { color: '#0a1f10', count: 140, maxH: 130, minH: 60,  width: 3 },   // Medium
-    { color: '#10331a', count: 160, maxH: 80,  minH: 30,  width: 2.5 }  // Short (front)
+    { color: '#06120a', count: 120, maxH: 190, minH: 100, width: 4 },
+    { color: '#0a1f10', count: 140, maxH: 130, minH: 60,  width: 3 },
+    { color: '#10331a', count: 160, maxH: 80,  minH: 30,  width: 2.5 }
   ];
 
   let svgContent = '';
@@ -990,9 +985,6 @@ GARDEN_LAYOUT.forEach(p => {
   document.getElementById('grass').innerHTML = `<svg class="grass-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${svgContent}</svg>`;
 })();
 
-/* ================================================================
-   FALLING PETALS
-   ================================================================ */
 const petalPalette = [
   'linear-gradient(135deg,#ffe0ec,#ff7fa8)',
   'linear-gradient(135deg,#fff6f9,#ffd0e0)',
@@ -1006,7 +998,7 @@ const petalsEl = document.getElementById('petals');
 function spawnPetal(burst = false, x = 50, y = 50) {
   const p = document.createElement('span');
   p.className = 'petal';
-  const size = rnd(12, 24); // Larger petals
+  const size = rnd(12, 24);
   p.style.setProperty('--s',  size.toFixed(1) + 'px');
   p.style.setProperty('--pc', pick(petalPalette));
   p.style.setProperty('--dx', rnd(-140, 140).toFixed(0) + 'px');
@@ -1040,9 +1032,6 @@ function spawnPetal(burst = false, x = 50, y = 50) {
 const petalCount = window.innerWidth < 600 ? 25 : 40;
 for (let i = 0; i < petalCount; i++) spawnPetal();
 
-/* ================================================================
-   BUTTERFLY INTERACTION & MODAL
-   ================================================================ */
 const butterfly = document.getElementById('butterfly');
 const modal = document.getElementById('modal');
 const closeModal = document.getElementById('closeModal');
@@ -1052,37 +1041,20 @@ const hint = document.getElementById('hint');
 function openModal(e) {
   if (e) e.stopPropagation();
   if (modal.classList.contains('show')) return;
+  
   modal.classList.add('show');
   if (hint) hint.classList.add('gone');
   if (initialMessage) initialMessage.classList.add('fade-out');
 
-  const position = butterfly.getBoundingClientRect();
-  butterfly.style.animation = 'none';
-  butterfly.style.top = `${position.top}px`;
-  butterfly.style.left = `${position.left}px`;
-  requestAnimationFrame(() => {
-    butterfly.style.transition = 'top 1s ease-in-out, left 1s ease-in-out, opacity 1s ease-in-out';
-    butterfly.style.top = '-20%';
-    butterfly.style.left = '80%';
-    butterfly.style.opacity = '0';
-  });
+  // Use the GPU-accelerated CSS class to fly away instead of JS top/left
+  butterfly.classList.add('fly-away');
 }
 
 function closeModalFunc() {
   modal.classList.remove('show');
   
-  // Respawn butterfly
   setTimeout(() => {
-    butterfly.style.transition = 'none';
-    butterfly.style.animation = 'none';
-    butterfly.style.top = '60%';
-    butterfly.style.left = '-10%';
-    butterfly.style.opacity = '1';
-    requestAnimationFrame(() => {
-      butterfly.style.animation = '';
-      butterfly.style.top = '';
-      butterfly.style.left = '';
-    });
+    butterfly.classList.remove('fly-away');
   }, 600);
 }
 
@@ -1098,9 +1070,6 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModalFunc();
 });
 
-/* ================================================================
-   INTERACTION — plant a flower wherever you click
-   ================================================================ */
 let planted = 0;
 function handleTap(e) {
   if (e.target.closest('.message') || e.target.closest('.butterfly-wrapper') || e.target.closest('.modal-content')) return;
@@ -1115,7 +1084,7 @@ function handleTap(e) {
 
   if (planted < 50) {
     const kind = pick(KIND_POOL);
-    const h    = rnd(50, 90); // Large flowers for new plants
+    const h    = rnd(50, 90);
     const plant = createPlant(kind, clampedX, h, {
       gd: 0,
       dur: rnd(6.8, 9.6),
@@ -1125,7 +1094,6 @@ function handleTap(e) {
     planted++;
   }
 
-  // Petal burst
   const bx = (clientX / window.innerWidth) * 100;
   const by = (clientY / window.innerHeight) * 100;
   for (let i = 0; i < 12; i++) {
@@ -1140,9 +1108,6 @@ function handleTap(e) {
 document.addEventListener('click', handleTap);
 document.addEventListener('touchstart', handleTap, { passive: true });
 
-/* ================================================================
-   3D PARALLAX ENGINE
-   ================================================================ */
 let targetX = 0, targetY = 0;
 let currentX = 0, currentY = 0;
 
@@ -1203,7 +1168,8 @@ function animateParallax() {
     if (!layers[key]) continue;
     const dx = currentX * depthFactors[key];
     const dy = currentY * depthFactors[key];
-    layers[key].style.transform = `${baseTransforms[key]} translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+    // Force GPU acceleration for all parallax layers
+    layers[key].style.transform = `${baseTransforms[key]} translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
   }
 
   requestAnimationFrame(animateParallax);
